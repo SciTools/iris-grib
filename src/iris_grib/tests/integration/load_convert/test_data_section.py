@@ -66,6 +66,11 @@ class TestDRT3(tests.IrisGribTest):
 
 
 class TestDataProxy(tests.IrisGribTest):
+    def test_nonzero_constant_field(self):
+        path = tests.get_data_path(("GRIB", "fp_units", "hours.grib2"))
+        cube = load_cube(path)
+        np.testing.assert_array_equal(cube.data, np.ones(cube.shape))
+
     def test_data_representation__no_bitsPerValue(self):
         """Ensures that zero data is auto-generated."""
         # This test file contains one GRIB2 message with no data payload
