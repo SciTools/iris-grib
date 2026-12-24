@@ -97,6 +97,27 @@ class Test_data__masked(tests.IrisGribTest):
         expected = expected.reshape(self.shape)
         self.assertMaskedArrayEqual(result, expected)
 
+    def test_constant_field_with_bitmap(self):
+        message = _make_test_message(
+            {
+                3: self._section_3,
+                5: {
+                    "bitsPerValue": 0,
+                    "dataRepresentationTemplateNumber": 0,
+                    "referenceValue": -12.5,
+                    "numberOfValues": np.count_nonzero(self.bitmap),
+                },
+                6: {"bitMapIndicator": 0, "bitmap": self.bitmap},
+                7: {},
+            }
+        )
+        result = as_concrete_data(message.data)
+        expected = ma.masked_array(
+            np.full(self.shape, -12.5),
+            mask=np.logical_not(self.bitmap).reshape(self.shape),
+        )
+        self.assertMaskedArrayEqual(result, expected)
+
     def test_bitmap__shapes_mismatch(self):
         # Test the behaviour where bitmap and codedValues shapes do not match.
         # Too many or too few unmasked values in codedValues will cause this.

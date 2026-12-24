@@ -281,12 +281,21 @@ class _DataProxy:
 
         if 5 in sections:
             # Data Representation Section.
-            if sections[5]["bitsPerValue"] == 0:
-                # Auto-generate zero data of the expected shape and dtype, as
-                # there is no data stored within the Data Section of this GRIB
-                # message. Also flatten the result to 1-D for potential bitmap
-                # post-processing.
-                data = np.ravel(np.zeros(self.shape, dtype=self.dtype))
+            section_5 = sections[5]
+            if section_5["bitsPerValue"] == 0:
+                if (
+                    section_5["dataRepresentationTemplateNumber"] == 0
+                    and section_5["referenceValue"] != 0
+                ):
+                    # Simple packing stores a constant field's value only once.
+                    # numberOfValues excludes points marked missing in the bitmap.
+                    data = np.full(
+                        section_5["numberOfValues"],
+                        section_5["referenceValue"],
+                        dtype=self.dtype,
+                    )
+                else:
+                    data = np.ravel(np.zeros(self.shape, dtype=self.dtype))
 
         if data is None:
             # Data Section.
